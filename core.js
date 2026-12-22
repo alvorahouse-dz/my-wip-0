@@ -12,3 +12,17 @@ const orders=()=>DB.get('orders',[]);
 const delivery=()=>{const o=DB.get('delivery',null);return window.WILAYAS.map(w=>{const x=o&&o[w.c];return x?{...w,...x}:w})};
 const fmt=n=>Number(n).toLocaleString('en-US')+' دج';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ===== Firebase: يعمل فقط إذا ملأت firebase-config.js، وإلا تبقى النسخة التجريبية ===== */
+const FB={on:false,cache:{}};
+(function(){const c=window.FIREBASE_CONFIG;if(!c||!c.apiKey||typeof firebase==='undefined')return;
+ firebase.initializeApp(c);const db=firebase.firestore();FB.on=true;FB.db=db;FB.au=firebase.auth();
+ const K=['products','settings','delivery'],loc=DB.get.bind(DB),locset=DB.set.bind(DB),er=e=>console.error(e);
+ DB.get=(k,d)=>{if(k==='orders')return FB.cache.orders||d;if(K.includes(k))return FB.cache[k]??d;return loc(k,d)};
+ DB.set=(k,v)=>{if(k==='orders'){const old=FB.cache.orders||[],oi=new Map(old.map(o=>[o.id,o])),ni=new Set(v.map(o=>o.id));
+   v.forEach(o=>{const p=oi.get(o.id);if(!p)db.collection('orders').doc(o.id).set(o).catch(er);else if(p.status!==o.status)db.collection('orders').doc(o.id).update({status:o.status}).catch(er)});
+   old.forEach(o=>{if(!ni.has(o.id))db.collection('orders').doc(o.id).delete().catch(er)});FB.cache.orders=v;return}
+  if(K.includes(k)){FB.cache[k]=v;db.collection('kv').doc(k).set({v:JSON.stringify(v)}).catch(er);return}locset(k,v)};
+ db.collection('kv').onSnapshot(s=>{s.forEach(d=>{try{FB.cache[d.id]=JSON.parse(d.data().v)}catch(e){}});window.onData&&window.onData()},er);
+ FB.watchOrders=()=>db.collection('orders').orderBy('ts','desc').onSnapshot(s=>{FB.cache.orders=s.docs.map(d=>d.data());window.onData&&window.onData()},er);
+})();

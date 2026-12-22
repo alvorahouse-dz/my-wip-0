@@ -1,3 +1,3 @@
-Alvora House - مشروع المتجر (كل الملفات في مجلد واحد، بلا مجلدات فرعية)
-رفع الملفات إلى GitHub: افتح هذا المجلد، اضغط Ctrl+A لتحديد كل الملفات، واسحبها دفعة واحدة إلى صفحة Upload files.
-تشغيل محلي: افتح المجلد في VS Code، ثم Open with Live Server على index.html. لوحة التحكم: admin.html
+Alvora House - كل الملفات في مجلد واحد بلا مجلدات فرعية.
+رفعها إلى GitHub: Ctrl+A ثم اسحبها دفعة واحدة. لوحة التحكم: admin.html
+ربط Firebase: املأ firebase-config.js، وانسخ قواعد firestore.rules.txt في Firestore > Rules.
