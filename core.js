@@ -1,6 +1,8 @@
 /* بيانات المتجر: نسخة تجريبية تحفظ في المتصفح (localStorage). لاحقاً تُستبدل بـ Firebase */
 const DB={get(k,d){try{const v=JSON.parse(localStorage.getItem('alv_'+k));return v==null?d:v}catch(e){return d}},set(k,v){localStorage.setItem('alv_'+k,JSON.stringify(v))}};
 const CATS={women:{ar:'ملابس نساء',en:'Women'},girls:{ar:'ملابس بنات',en:'Girls'},furniture:{ar:'صالونات وأثاث',en:'Furniture'},curtains:{ar:'ستائر وديكور',en:'Curtains & decor'},tailoring:{ar:'خياطة حسب الطلب',en:'Tailoring'}};
+const API_URL='https://script.google.com/macros/s/AKfycbw0pDSX3r6OT2HAeT4ZiOaimi8p9-iUrqXZFjypEFaew4VJOlrBB2bzllPSFrNQE-cQiQ/exec'; /* الصق رابط Apps Script بين الفاصلتين */
+async function sendOrder(o){if(!API_URL)return false;try{const r=await fetch(API_URL,{method:'POST',body:JSON.stringify(o),signal:AbortSignal.timeout(15000)});return(await r.json()).ok===true}catch(e){return false}}
 const CAT=window.CATALOG||{};
 const unitPrice=(p,q)=>p.wprice&&q>=7?p.wprice:p.price;
 const SEED_S={name:'Alvora House',phone:'0780681679',wa:'213780681679',email:'alvorahouse@gmail.com',fb:'https://www.facebook.com/share/1QoiWsyVjq/',ig:'https://www.instagram.com/alvorahousedz',tt:'https://www.tiktok.com/@alvora.house.dz',bar:'توصيل لجميع الولايات الـ 69 · الدفع عند الاستلام'};
