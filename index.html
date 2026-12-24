@@ -65,6 +65,15 @@ footer a{color:var(--gold2);margin-inline-end:14px;font-weight:600}
 .ok{padding:46px 24px;text-align:center}.ok .c{width:70px;height:70px;border-radius:50%;background:var(--em);color:var(--gold2);display:grid;place-items:center;font-size:2rem;margin:0 auto 14px}
 @media(max-width:760px){.nav nav{display:none}.trust .wrap{grid-template-columns:1fr 1fr}.tail,.dl,.pd{grid-template-columns:1fr}.tail{padding:26px}.hero{background-image:linear-gradient(0deg,rgba(8,34,26,.9),rgba(8,34,26,.35)),url(hero-m.jpg)!important;background-size:cover}.fm{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:600px){html,body{overflow-x:hidden}body{font-size:14px;line-height:1.6}.wrap{padding:0 12px}.bar{font-size:.72rem}
+.nav{height:auto;flex-wrap:wrap;gap:8px;padding-block:8px}.brand{font-size:1rem}.brand img{width:34px;height:34px}.lang{margin-inline-start:auto}
+.nav nav{order:3;width:100%;margin:0;gap:16px;font-size:.82rem;overflow-x:auto;white-space:nowrap}
+.hero,body.en .hero{min-height:62vh;background:linear-gradient(rgba(8,34,26,.75),rgba(8,34,26,.6)),url(hero-m.jpg) center/cover}
+.hero h1{font-size:1.7rem}.hero p{font-size:.95rem}.btn{padding:9px 18px;font-size:.9rem}
+section{padding:30px 0}h2{font-size:1.3rem}.sub{margin-bottom:14px}
+.trust .wrap{grid-template-columns:1fr 1fr;font-size:.76rem}
+.grid{grid-template-columns:1fr 1fr;gap:10px}.card .b{padding:8px}.card h3{font-size:.82rem}.pr{font-size:.92rem}
+.tail,.dl{grid-template-columns:1fr;padding:18px;gap:14px}input,select,textarea{font-size:16px}}
 </style>
 </head>
 <body>
@@ -115,15 +124,15 @@ function form(){const{p,ci,sz,q}=cur;open(`<form class="fm" id="fm" novalidate><
 function price(){const f=new FormData($('#fm')),w=delivery().find(x=>x.c==f.get('w')),dm=f.get('dm');return{w,dm,d:w&&w[dm]!=null?w[dm]:null}}
 function calc(){const{p,q}=cur,{w,dm,d}=price(),f=$('#fm');if(w){$('#ph1').textContent=w.home!=null?'· '+fmt(w.home):'';$('#ph2').textContent=w.desk!=null?'· '+fmt(w.desk):''}else{$('#ph1').textContent=$('#ph2').textContent=''}
  $('#ad').style.display=dm==='home'?'':'none';$('#sd').textContent=!w?'—':d==null?t('ask'):fmt(d);$('#st').textContent=fmt(unitPrice(p,q)*q+(d||0))}
-function submit(e){e.preventDefault();const f=new FormData(e.target),g=k=>(f.get(k)||'').trim(),{p,ci,sz,q}=cur,{w,dm,d}=price(),er=$('#er');
+async function submit(e){e.preventDefault();const f=new FormData(e.target),g=k=>(f.get(k)||'').trim(),{p,ci,sz,q}=cur,{w,dm,d}=price(),er=$('#er');
  const ph=g('ph').replace(/[\s.-]/g,'').replace(/^(\+213|00213)/,'0');
  if(!g('fn')||!g('ln')||!w||!g('com')||(dm==='home'&&!g('adr'))){er.textContent=t('bad');return}
  if(!/^0[567]\d{8}$/.test(ph)){er.textContent=t('badp');return}
  const all=orders(),last=all.find(o=>o.phone===ph&&o.pid===p.id&&o.size===sz&&o.color===p.colors[ci].n.ar&&Date.now()-o.ts<6e5);if(last){er.textContent=t('dup');return}
  const o={id:'ALV-'+Date.now().toString(36).toUpperCase().slice(-6),ts:Date.now(),status:'new',fn:g('fn'),ln:g('ln'),phone:ph,wilaya:w.c,wname:w.ar,dm,commune:g('com'),address:g('adr'),note:g('nt'),pid:p.id,pname:p.name.ar,color:p.colors[ci].n.ar,size:sz,qty:q,unit:unitPrice(p,q),delivery:d,total:unitPrice(p,q)*q+(d||0)};
- DB.set('orders',[o,...all]);
+ if(window.busy)return;window.busy=1;er.textContent='...';const sent=await sendOrder(o);window.busy=0;DB.set('orders',[o,...orders()]);
  const msg=`طلب ${o.id} - ${o.pname} (${o.color}, ${o.size}) × ${q}\n${o.fn} ${o.ln} - ${o.phone}\n${o.wname} - ${dm==='home'?'المنزل':'المكتب'}\nالمجموع: ${fmt(o.total)}`;
- open(`<div class="ok"><div class="c">✓</div><h2>${t('done')}</h2><p>${t('dn')}: <b>${o.id}</b></p><p class="sub">${t('dd')}</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${S.wa}?text=${encodeURIComponent(msg)}">${t('wa')}</a> <button class="btn o" style="color:var(--em);border-color:var(--em)" onclick="document.getElementById('ov').classList.remove('on')">${t('close')}</button></div>`)}
+ open(`<div class="ok"><div class="c">✓</div><h2>${t('done')}</h2><p>${t('dn')}: <b>${o.id}</b></p><p class="sub">${t('dd')}</p>${sent?'':'<p style="color:#b00020;font-weight:800">مهم: اضغط زر واتساب لإرسال طلبك، وإلا لن يصلنا.</p>'}<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${S.wa}?text=${encodeURIComponent(msg)}">${t('wa')}</a> <button class="btn o" style="color:var(--em);border-color:var(--em)" onclick="document.getElementById('ov').classList.remove('on')">${t('close')}</button></div>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-p],[data-c],[data-i],[data-ci],[data-sz],[data-q],#go,#x,#lang');if(e.target.id==='ov'){close();return}if(!b)return;
  if(b.id==='x')close();else if(b.id==='lang'){L=L==='ar'?'en':'ar';localStorage.alv_lang=L;lang()}else if(b.dataset.c){cat=b.dataset.c;chips();grid()}
  else if(b.dataset.p)product(b.dataset.p);else if(b.dataset.i!==undefined){const c=cur.p.colors[cur.ci];$('#mi').src=c.img[b.dataset.i];document.querySelectorAll('.th img').forEach(i=>i.classList.toggle('on',i===b))}
