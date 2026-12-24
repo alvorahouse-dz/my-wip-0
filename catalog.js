@@ -1,1 +1,1 @@
-
+window.CATALOG={};
